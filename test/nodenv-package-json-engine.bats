@@ -145,3 +145,17 @@ JSON
   assert_success
   assert_output '4.2.1'
 }
+
+@test 'Finds plugin through symlinked hooks (e.g. Homebrew)' {
+  local plugin_root=$BATS_TEST_DIRNAME/..
+  local hooks=$BATS_TEST_TMPDIR/etc/nodenv.d
+  mkdir -p "$hooks"/version-{name,origin} "$BATS_TEST_TMPDIR/root"
+  ln -s "$plugin_root"/etc/nodenv.d/version-name/package-json-engine.bash "$hooks"/version-name/
+  ln -s "$plugin_root"/etc/nodenv.d/version-origin/package-json-engine.bash "$hooks"/version-origin/
+  ln -s "$NODENV_ROOT/versions" "$BATS_TEST_TMPDIR/root/versions"
+  in_package_for_engine 4.2.1
+
+  NODENV_ROOT=$BATS_TEST_TMPDIR/root NODENV_HOOK_PATH=$hooks run nodenv version
+  assert_success
+  assert_output "4.2.1 => node-x.y.z (set by $PWD/package.json#engines.node)"
+}

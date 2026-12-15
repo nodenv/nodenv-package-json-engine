@@ -7,8 +7,8 @@
 # greatest matching version.
 
 # Vendored scripts:
-JSON_SH="$(plugin_root)/node_modules/JSON.sh/JSON.sh"
-SEMVER="$(plugin_root)/node_modules/sh-semver/semver.sh"
+JSON_SH="${BASH_SOURCE[0]%/*}/../node_modules/JSON.sh/JSON.sh"
+SEMVER="${BASH_SOURCE[0]%/*}/../node_modules/sh-semver/semver.sh"
 
 # Exits non-zero if this plugin should yield precedence
 # Gives precedence to local and shell versions.
