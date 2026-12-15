@@ -51,19 +51,32 @@ brew install nodenv-package-json-engine
 
 ## Usage
 
-Once you've installed the plugin you can verify that it's working by `cd`ing
-into a project that has a `package.json` file with `engines` and does not have
-a `.node-version` file. From anywhere in the project's tree, run `nodenv which
-node`.
-
-`nodenv version` shows which `package.json` set the version.
-
-`nodenv package-json-engine` prints the version selected by the nearest
-`package.json`, even when `.node-version` or `nodenv shell` takes precedence:
+To verify the plugin is installed and working, run `nodenv package-json-engine`
+from anywhere in a project whose `package.json` has `engines.node`. It prints
+the greatest installed Node version satisfying that range:
 
 ```console
 $ nodenv package-json-engine
 24.24.0
+```
+
+If it can't select a version, it says why instead:
+
+```console
+$ nodenv package-json-engine
+package-json-engine: version satisfying `^26' is not installed
+```
+
+If the plugin isn't installed, nodenv reports
+``nodenv: no such command `package-json-engine'`` instead.
+
+`nodenv package-json-engine` reports what `package.json` selects even when
+a `.node-version` file or `nodenv shell` takes precedence. To see which
+version is actually in effect, and what set it, run `nodenv version`:
+
+```console
+$ nodenv version
+24.24.0 (set by /path/to/project/package.json#engines.node)
 ```
 
 ## Contributing
