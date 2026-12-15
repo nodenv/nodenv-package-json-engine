@@ -1,4 +1,4 @@
-# Find the directory of this hook, even when symlinked (e.g. Homebrew's etc/nodenv.d).
+# Find the root of this plugin, even when this hook is symlinked (e.g. Homebrew's etc/nodenv.d).
 # Adapted from:
 # http://www.ostricher.com/2014/10/the-right-way-to-get-the-directory-of-a-bash-script/
 # http://stackoverflow.com/a/12694189/407845
@@ -13,11 +13,11 @@ while [ -h "$src" ]; do
   # need to resolve it relative to the symlink base directory
   [[ $src != /* ]] && src="$dir/$src"
 done
-dir="${src%/*}"
+plugin_root="${src%/*}/../../.."
 
 # shellcheck source=libexec/nodenv-package-json-engine
-source "$dir/../../../libexec/nodenv-package-json-engine"
-unset src dir
+source "$plugin_root/libexec/nodenv-package-json-engine"
+unset src dir plugin_root
 
 if ! NODENV_PACKAGE_JSON_VERSION=$(get_version_respecting_precedence); then
   echo "package-json-engine: version satisfying \`$(get_expression_respecting_precedence)' is not installed" >&2
