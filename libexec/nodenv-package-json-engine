@@ -2,7 +2,7 @@
 #
 # Summary: Show the Node version selected by package.json's engines.node
 #
-# Usage: nodenv package-json
+# Usage: nodenv package-json-engine
 #
 # Finds the nearest `package.json' and prints the greatest installed
 # Node version satisfying its `engines.node' range.
@@ -19,7 +19,7 @@ abort() {
 }
 
 # Writes the full path to the root of this plugin to standard out,
-# even when invoked through a symlink (e.g. bin/nodenv-package-json).
+# even when invoked through a symlink (e.g. bin/nodenv-package-json-engine).
 #
 # Adapted from:
 # http://www.ostricher.com/2014/10/the-right-way-to-get-the-directory-of-a-bash-script/
@@ -67,10 +67,10 @@ matching_version() {
   "$SEMVER" -r "$range" "${installed_versions[@]}" | tail -n 1
 }
 
-package_json="$("$root/libexec/nodenv-package-json-file")" ||
+package_json="$("$root/libexec/nodenv-package-json-engine-file")" ||
   abort "no package.json found for this directory"
 
-range="$("$root/libexec/nodenv-package-json-file-read" "$package_json")" ||
+range="$("$root/libexec/nodenv-package-json-engine-file-read" "$package_json")" ||
   abort "no engines.node range in \`$package_json'"
 
 version="$(matching_version "$range")"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: nodenv package-json-file [<dir>]
+# Usage: nodenv package-json-engine-file [<dir>]
 # Summary: Detect the package.json that sets the current Node version
 #
 # Detects and prints the location of the nearest `package.json` file,

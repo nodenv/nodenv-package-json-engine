@@ -26,8 +26,8 @@ plugin_root() {
   echo "$dir/../../.."
 }
 
-# nodenv-package-json exits 2 when no installed version satisfies the range
-if NODENV_PACKAGE_JSON_VERSION=$("$(plugin_root)/libexec/nodenv-package-json" 2>&1); then
+# nodenv-package-json-engine exits 2 when no installed version satisfies the range
+if NODENV_PACKAGE_JSON_VERSION=$("$(plugin_root)/libexec/nodenv-package-json-engine" 2>&1); then
   # shellcheck disable=2034
   NODENV_VERSION=$NODENV_PACKAGE_JSON_VERSION
 elif [ $? -eq 2 ]; then

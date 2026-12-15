@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: nodenv package-json-file-read <file>
+# Usage: nodenv package-json-engine-file-read <file>
 # Summary: Print the engines.node range from a package.json file
 #
 # Exits non-zero if the file has no `engines.node` range.

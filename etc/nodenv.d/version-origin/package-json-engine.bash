@@ -26,8 +26,8 @@ plugin_root() {
   echo "$dir/../../.."
 }
 
-if NODENV_PACKAGE_JSON_FILE=$("$(plugin_root)/libexec/nodenv-package-json-file") &&
-  "$(plugin_root)/libexec/nodenv-package-json-file-read" "$NODENV_PACKAGE_JSON_FILE" >/dev/null; then
+if NODENV_PACKAGE_JSON_FILE=$("$(plugin_root)/libexec/nodenv-package-json-engine-file") &&
+  "$(plugin_root)/libexec/nodenv-package-json-engine-file-read" "$NODENV_PACKAGE_JSON_FILE" >/dev/null; then
   # shellcheck disable=2034
   NODENV_VERSION_ORIGIN="$NODENV_PACKAGE_JSON_FILE#engines.node"
 fi

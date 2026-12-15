@@ -58,11 +58,11 @@ node`.
 
 `nodenv version` shows which `package.json` set the version.
 
-`nodenv package-json` prints the version selected by the nearest
+`nodenv package-json-engine` prints the version selected by the nearest
 `package.json`, even when `.node-version` or `nodenv shell` takes precedence:
 
 ```console
-$ nodenv package-json
+$ nodenv package-json-engine
 24.24.0
 ```
 
