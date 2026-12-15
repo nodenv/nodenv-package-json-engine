@@ -1,6 +1,7 @@
-# nodenv-version-name has already applied `nodenv shell` (NODENV_VERSION) and
-# .node-version (NODENV_VERSION_FILE). package.json only overrides the global version.
-[ "${NODENV_VERSION_FILE-}" = "$NODENV_ROOT/version" ] || return 0
+# package.json yields to `nodenv shell` and .node-version
+if [ -n "$(nodenv-sh-shell 2>/dev/null)" ] || [ -n "$(nodenv-local 2>/dev/null)" ]; then
+  return 0
+fi
 
 # Writes the full path to the root of this plugin to standard out,
 # even when this hook is symlinked (e.g. Homebrew's etc/nodenv.d).
