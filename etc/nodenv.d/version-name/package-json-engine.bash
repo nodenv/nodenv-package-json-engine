@@ -1,3 +1,7 @@
+# nodenv-version-name has already applied `nodenv shell` (NODENV_VERSION) and
+# .node-version (NODENV_VERSION_FILE). package.json only overrides the global version.
+[ "${NODENV_VERSION_FILE-}" = "$NODENV_ROOT/version" ] || return 0
+
 # Writes the full path to the root of this plugin to standard out,
 # even when this hook is symlinked (e.g. Homebrew's etc/nodenv.d).
 #
@@ -21,16 +25,13 @@ plugin_root() {
   echo "$dir/../../.."
 }
 
-# package.json yields to .node-version and `nodenv shell`, but not `nodenv global`
-if [ -z "$(nodenv local 2>/dev/null)" ] && [ -z "$(nodenv sh-shell 2>/dev/null)" ]; then
-  # nodenv-package-json exits 2 when no installed version satisfies the range
-  if NODENV_PACKAGE_JSON_VERSION=$("$(plugin_root)/libexec/nodenv-package-json" 2>&1); then
-    # shellcheck disable=2034
-    NODENV_VERSION=$NODENV_PACKAGE_JSON_VERSION
-  elif [ $? -eq 2 ]; then
-    echo "$NODENV_PACKAGE_JSON_VERSION" >&2
-    exit 1
-  fi
+# nodenv-package-json exits 2 when no installed version satisfies the range
+if NODENV_PACKAGE_JSON_VERSION=$("$(plugin_root)/libexec/nodenv-package-json" 2>&1); then
+  # shellcheck disable=2034
+  NODENV_VERSION=$NODENV_PACKAGE_JSON_VERSION
+elif [ $? -eq 2 ]; then
+  echo "$NODENV_PACKAGE_JSON_VERSION" >&2
+  exit 1
 fi
 unset -f plugin_root
 unset NODENV_PACKAGE_JSON_VERSION
