@@ -42,3 +42,23 @@ load test_helper
   assert_failure 2
   assert_output "package-json-engine: version satisfying \`^1.0.0' is not installed"
 }
+
+@test 'Is completed as a nodenv command' {
+  run nodenv completions --complete
+  assert_success
+  assert_line 'package-json-engine'
+  refute_line 'package-json-engine-file'
+  refute_line 'package-json-engine-file-read'
+}
+
+@test 'Completes only --help' {
+  run nodenv completions package-json-engine
+  assert_success
+  assert_output '--help'
+}
+
+@test 'Prints help' {
+  run nodenv package-json-engine --help
+  assert_success
+  assert_line 'Usage: nodenv package-json-engine'
+}
