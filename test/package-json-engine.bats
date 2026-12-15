@@ -32,7 +32,7 @@ load test_helper
 
   run nodenv package-json-engine
   assert_failure 1
-  assert_output "nodenv: package-json-engine: no engines.node range in \`$PWD/package.json'"
+  assert_output "nodenv: package-json-engine: no engines.node range in '$PWD/package.json'"
 }
 
 @test 'Fails with status 2 when no installed version satisfies the range' {
@@ -40,7 +40,7 @@ load test_helper
 
   run nodenv package-json-engine
   assert_failure 2
-  assert_output "nodenv: package-json-engine: version satisfying \`^1.0.0' is not installed"
+  assert_output "nodenv: package-json-engine: version satisfying '^1.0.0' is not installed"
 }
 
 @test 'Is completed as a nodenv command' {
