@@ -14,7 +14,7 @@ set -e
 [ -n "$NODENV_DEBUG" ] && set -x
 
 abort() {
-  echo "package-json-engine: $1" >&2
+  echo "nodenv: package-json-engine: $1" >&2
   exit "${2:-1}"
 }
 
