@@ -1,3 +1,8 @@
+# package.json yields to `nodenv shell` and .node-version
+if [ -n "$(nodenv-sh-shell 2>/dev/null)" ] || [ -n "$(nodenv-local 2>/dev/null)" ]; then
+  return 0
+fi
+
 # Writes the full path to the root of this plugin to standard out,
 # even when this hook is symlinked (e.g. Homebrew's etc/nodenv.d).
 #
@@ -21,13 +26,10 @@ plugin_root() {
   echo "$dir/../../.."
 }
 
-# shellcheck source=libexec/nodenv-package-json-engine
-source "$(plugin_root)/libexec/nodenv-package-json-engine"
-unset -f plugin_root
-
-ENGINES_EXPRESSION=$(get_expression_respecting_precedence)
-if [ -n "$ENGINES_EXPRESSION" ]; then
+if NODENV_PACKAGE_JSON_FILE=$("$(plugin_root)/libexec/nodenv-package-json-engine-file") &&
+  "$(plugin_root)/libexec/nodenv-package-json-engine-file-read" "$NODENV_PACKAGE_JSON_FILE" >/dev/null; then
   # shellcheck disable=2034
-  NODENV_VERSION_ORIGIN="$(package_json_path)#engines.node"
+  NODENV_VERSION_ORIGIN="$NODENV_PACKAGE_JSON_FILE#engines.node"
 fi
-unset ENGINES_EXPRESSION
+unset -f plugin_root
+unset NODENV_PACKAGE_JSON_FILE

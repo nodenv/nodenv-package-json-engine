@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Usage: nodenv package-json-engine-file [<dir>]
+# Summary: Detect the package.json that sets the current Node version
+#
+# Detects and prints the location of the nearest `package.json` file,
+# searching from <dir> or, by default, the same directories nodenv
+# searches for `.node-version`. Exits non-zero if no file is found.
+set -e
+[ -n "$NODENV_DEBUG" ] && set -x
+
+target_dir="$1"
+
+find_package_json_path() {
+  local root="$1"
+  while [ -n "$root" ]; do
+    if [ -f "$root/package.json" ] && [ -r "$root/package.json" ]; then
+      echo "$root/package.json"
+      return 0
+    fi
+    root="${root%/*}"
+  done
+  return 1
+}
+
+if [ -n "$target_dir" ]; then
+  find_package_json_path "$target_dir"
+else
+  find_package_json_path "$NODENV_DIR" || {
+    [ "$NODENV_DIR" != "$PWD" ] && find_package_json_path "$PWD"
+  }
+fi
