@@ -73,6 +73,12 @@ package_json_path="$("$root/libexec/nodenv-package-json-engine-file")" ||
 version_expression="$("$root/libexec/nodenv-package-json-engine-file-read" "$package_json_path")" ||
   abort "no engines.node range in \`$package_json_path'"
 
+# Internal: --file prints the package.json path instead (for the version-origin hook)
+if [ "$1" = --file ]; then
+  echo "$package_json_path"
+  exit
+fi
+
 version="$(find_installed_version_matching_expression "$version_expression")"
 [ -n "$version" ] || abort "version satisfying \`$version_expression' is not installed" 2
 
