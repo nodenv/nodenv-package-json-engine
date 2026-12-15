@@ -40,7 +40,6 @@
     "bats": "1",
     "bats-assert": "2",
     "bats-support": "^0.3.0",
-    "prettier": "3",
-    "shellcheck": "4"
+    "prettier": "3"
   }
 }
