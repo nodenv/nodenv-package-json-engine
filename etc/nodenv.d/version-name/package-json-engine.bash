@@ -21,15 +21,16 @@ plugin_root() {
   echo "$dir/../../.."
 }
 
-# shellcheck source=libexec/nodenv-package-json-engine
-source "$(plugin_root)/libexec/nodenv-package-json-engine"
-unset -f plugin_root
-
-if ! NODENV_PACKAGE_JSON_VERSION=$(get_version_respecting_precedence); then
-  echo "package-json-engine: version satisfying \`$(get_expression_respecting_precedence)' is not installed" >&2
-  exit 1
-elif [ -n "$NODENV_PACKAGE_JSON_VERSION" ]; then
-  # shellcheck disable=2034
-  NODENV_VERSION="${NODENV_PACKAGE_JSON_VERSION}"
+# package.json yields to .node-version and `nodenv shell`, but not `nodenv global`
+if [ -z "$(nodenv local 2>/dev/null)" ] && [ -z "$(nodenv sh-shell 2>/dev/null)" ]; then
+  # nodenv-package-json exits 2 when no installed version satisfies the range
+  if NODENV_PACKAGE_JSON_VERSION=$("$(plugin_root)/libexec/nodenv-package-json" 2>&1); then
+    # shellcheck disable=2034
+    NODENV_VERSION=$NODENV_PACKAGE_JSON_VERSION
+  elif [ $? -eq 2 ]; then
+    echo "$NODENV_PACKAGE_JSON_VERSION" >&2
+    exit 1
+  fi
 fi
+unset -f plugin_root
 unset NODENV_PACKAGE_JSON_VERSION

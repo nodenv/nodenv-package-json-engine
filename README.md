@@ -56,6 +56,16 @@ into a project that has a `package.json` file with `engines` and does not have
 a `.node-version` file. From anywhere in the project's tree, run `nodenv which
 node`.
 
+`nodenv version` shows which `package.json` set the version.
+
+`nodenv package-json` prints the version selected by the nearest
+`package.json`, even when `.node-version` or `nodenv shell` takes precedence:
+
+```console
+$ nodenv package-json
+24.24.0
+```
+
 ## Contributing
 
 `npm install` and `npm test` from within the project.

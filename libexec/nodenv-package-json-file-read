@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Usage: nodenv package-json-file-read <file>
+# Summary: Print the engines.node range from a package.json file
+#
+# Exits non-zero if the file has no `engines.node` range.
+set -e
+[ -n "$NODENV_DEBUG" ] && set -x
+
+PACKAGE_JSON="$1"
+JSON_SH="${BASH_SOURCE[0]%/*}/../node_modules/JSON.sh/JSON.sh"
+
+range_regex='\["engines","node"\][[:space:]]*"([^"]*)"'
+
+# -b -n gives minimal output - see https://github.com/dominictarr/JSON.sh#options
+if [[ $("$JSON_SH" -b -n <"$PACKAGE_JSON" 2>/dev/null) =~ $range_regex ]] &&
+  [ -n "${BASH_REMATCH[1]}" ]; then
+  echo "${BASH_REMATCH[1]}"
+  exit
+fi
+
+exit 1

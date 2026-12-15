@@ -21,13 +21,12 @@ plugin_root() {
   echo "$dir/../../.."
 }
 
-# shellcheck source=libexec/nodenv-package-json-engine
-source "$(plugin_root)/libexec/nodenv-package-json-engine"
-unset -f plugin_root
-
-ENGINES_EXPRESSION=$(get_expression_respecting_precedence)
-if [ -n "$ENGINES_EXPRESSION" ]; then
+# package.json yields to .node-version and `nodenv shell`, but not `nodenv global`
+if [ -z "$(nodenv local 2>/dev/null)" ] && [ -z "$(nodenv sh-shell 2>/dev/null)" ] &&
+  NODENV_PACKAGE_JSON_FILE=$("$(plugin_root)/libexec/nodenv-package-json-file") &&
+  "$(plugin_root)/libexec/nodenv-package-json-file-read" "$NODENV_PACKAGE_JSON_FILE" >/dev/null; then
   # shellcheck disable=2034
-  NODENV_VERSION_ORIGIN="$(package_json_path)#engines.node"
+  NODENV_VERSION_ORIGIN="$NODENV_PACKAGE_JSON_FILE#engines.node"
 fi
-unset ENGINES_EXPRESSION
+unset -f plugin_root
+unset NODENV_PACKAGE_JSON_FILE

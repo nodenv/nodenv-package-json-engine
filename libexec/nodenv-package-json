@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+#
+# Summary: Show the Node version selected by package.json's engines.node
+#
+# Usage: nodenv package-json
+#
+# Finds the nearest `package.json' and prints the greatest installed
+# Node version satisfying its `engines.node' range.
+#
+# Exits 1 if there is no `package.json' or it has no `engines.node' range,
+# and 2 if no installed version satisfies the range.
+
+set -e
+[ -n "$NODENV_DEBUG" ] && set -x
+
+abort() {
+  echo "package-json-engine: $1" >&2
+  exit "${2:-1}"
+}
+
+# Writes the full path to the root of this plugin to standard out,
+# even when invoked through a symlink (e.g. bin/nodenv-package-json).
+#
+# Adapted from:
+# http://www.ostricher.com/2014/10/the-right-way-to-get-the-directory-of-a-bash-script/
+# http://stackoverflow.com/a/12694189/407845
+plugin_root() {
+  local src="${BASH_SOURCE[0]}" dir
+
+  # while $src is a symlink, resolve it
+  while [ -h "$src" ]; do
+    dir="${src%/*}"
+    src="$(readlink "$src")"
+
+    # If $src was a relative symlink (so no "/" as prefix),
+    # need to resolve it relative to the symlink base directory
+    [[ $src != /* ]] && src="$dir/$src"
+  done
+  dir="${src%/*}"
+
+  echo "$dir/.."
+}
+
+root="$(plugin_root)"
+SEMVER="$root/node_modules/sh-semver/semver.sh"
+
+matching_version() {
+  local range="$1"
+  local -a installed_versions
+  while IFS= read -r v; do
+    installed_versions+=("$v")
+  done < <(nodenv-versions --bare --skip-aliases | grep -e '^[[:digit:]]')
+
+  local fast_guess
+  fast_guess=$("$SEMVER" -r "$range" "${installed_versions[@]:${#installed_versions[@]}-1}" | tail -n 1)
+
+  # Most #engine version specs just specify a baseline version,
+  # which means most likely, the highest installed version will satisfy
+  # This does a first pass with just that single version in hopes it satisfies.
+  # If so, we can avoid the cost of sh-semver sorting and validating across
+  # all the installed versions.
+  if [ -n "$fast_guess" ]; then
+    echo "$fast_guess"
+    return
+  fi
+
+  "$SEMVER" -r "$range" "${installed_versions[@]}" | tail -n 1
+}
+
+package_json="$("$root/libexec/nodenv-package-json-file")" ||
+  abort "no package.json found for this directory"
+
+range="$("$root/libexec/nodenv-package-json-file-read" "$package_json")" ||
+  abort "no engines.node range in \`$package_json'"
+
+version="$(matching_version "$range")"
+[ -n "$version" ] || abort "version satisfying \`$range' is not installed" 2
+
+echo "$version"
