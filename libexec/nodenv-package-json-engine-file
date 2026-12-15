@@ -10,7 +10,7 @@ set -e
 
 target_dir="$1"
 
-find_package_json() {
+find_package_json_path() {
   local root="$1"
   while [ -n "$root" ]; do
     if [ -f "$root/package.json" ] && [ -r "$root/package.json" ]; then
@@ -23,9 +23,9 @@ find_package_json() {
 }
 
 if [ -n "$target_dir" ]; then
-  find_package_json "$target_dir"
+  find_package_json_path "$target_dir"
 else
-  find_package_json "$NODENV_DIR" || {
-    [ "$NODENV_DIR" != "$PWD" ] && find_package_json "$PWD"
+  find_package_json_path "$NODENV_DIR" || {
+    [ "$NODENV_DIR" != "$PWD" ] && find_package_json_path "$PWD"
   }
 fi

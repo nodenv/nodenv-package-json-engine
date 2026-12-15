@@ -44,15 +44,15 @@ plugin_root() {
 root="$(plugin_root)"
 SEMVER="$root/node_modules/sh-semver/semver.sh"
 
-matching_version() {
-  local range="$1"
+find_installed_version_matching_expression() {
+  local version_expression="$1"
   local -a installed_versions
   while IFS= read -r v; do
     installed_versions+=("$v")
   done < <(nodenv-versions --bare --skip-aliases | grep -e '^[[:digit:]]')
 
   local fast_guess
-  fast_guess=$("$SEMVER" -r "$range" "${installed_versions[@]:${#installed_versions[@]}-1}" | tail -n 1)
+  fast_guess=$("$SEMVER" -r "$version_expression" "${installed_versions[@]:${#installed_versions[@]}-1}" | tail -n 1)
 
   # Most #engine version specs just specify a baseline version,
   # which means most likely, the highest installed version will satisfy
@@ -64,16 +64,16 @@ matching_version() {
     return
   fi
 
-  "$SEMVER" -r "$range" "${installed_versions[@]}" | tail -n 1
+  "$SEMVER" -r "$version_expression" "${installed_versions[@]}" | tail -n 1
 }
 
-package_json="$("$root/libexec/nodenv-package-json-engine-file")" ||
+package_json_path="$("$root/libexec/nodenv-package-json-engine-file")" ||
   abort "no package.json found for this directory"
 
-range="$("$root/libexec/nodenv-package-json-engine-file-read" "$package_json")" ||
-  abort "no engines.node range in \`$package_json'"
+version_expression="$("$root/libexec/nodenv-package-json-engine-file-read" "$package_json_path")" ||
+  abort "no engines.node range in \`$package_json_path'"
 
-version="$(matching_version "$range")"
-[ -n "$version" ] || abort "version satisfying \`$range' is not installed" 2
+version="$(find_installed_version_matching_expression "$version_expression")"
+[ -n "$version" ] || abort "version satisfying \`$version_expression' is not installed" 2
 
 echo "$version"
