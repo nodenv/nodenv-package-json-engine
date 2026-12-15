@@ -1,14 +1,23 @@
-# Follow symlinks (e.g. Homebrew's etc/nodenv.d) back to the plugin
-package_json_engine_hook=${BASH_SOURCE[0]}
-while [ -L "$package_json_engine_hook" ]; do
-  package_json_engine_link=$(readlink "$package_json_engine_hook")
-  [[ $package_json_engine_link == /* ]] ||
-    package_json_engine_link=${package_json_engine_hook%/*}/$package_json_engine_link
-  package_json_engine_hook=$package_json_engine_link
+# Find the directory of this hook, even when symlinked (e.g. Homebrew's etc/nodenv.d).
+# Adapted from:
+# http://www.ostricher.com/2014/10/the-right-way-to-get-the-directory-of-a-bash-script/
+# http://stackoverflow.com/a/12694189/407845
+src="${BASH_SOURCE[0]}"
+
+# while $src is a symlink, resolve it
+while [ -h "$src" ]; do
+  dir="${src%/*}"
+  src="$(readlink "$src")"
+
+  # If $src was a relative symlink (so no "/" as prefix),
+  # need to resolve it relative to the symlink base directory
+  [[ $src != /* ]] && src="$dir/$src"
 done
+dir="${src%/*}"
+
 # shellcheck source=libexec/nodenv-package-json-engine
-source "${package_json_engine_hook%/*}/../../../libexec/nodenv-package-json-engine"
-unset package_json_engine_hook package_json_engine_link
+source "$dir/../../../libexec/nodenv-package-json-engine"
+unset src dir
 
 if ! NODENV_PACKAGE_JSON_VERSION=$(get_version_respecting_precedence); then
   echo "package-json-engine: version satisfying \`$(get_expression_respecting_precedence)' is not installed" >&2
