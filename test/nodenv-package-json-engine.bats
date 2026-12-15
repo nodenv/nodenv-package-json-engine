@@ -159,3 +159,30 @@ JSON
   assert_success
   assert_output "4.2.1 => node-x.y.z (set by $PWD/package.json#engines.node)"
 }
+
+@test 'Finds package.json from NODENV_DIR' {
+  in_package_for_engine 4.2.1
+  cd "$BATS_TEST_TMPDIR" || return 1
+
+  NODENV_DIR=$EXAMPLE_PACKAGE_DIR run nodenv version
+  assert_success
+  assert_output "4.2.1 => node-x.y.z (set by $EXAMPLE_PACKAGE_DIR/package.json#engines.node)"
+}
+
+@test 'Prefers package.json in NODENV_DIR over PWD' {
+  in_package_for_engine 4.2.1
+  cd "$BATS_TEST_TMPDIR" || return 1
+  echo '{ "engines": { "node": "5.0.0" } }' >package.json
+
+  NODENV_DIR=$EXAMPLE_PACKAGE_DIR run nodenv version
+  assert_success
+  assert_output "4.2.1 => node-x.y.z (set by $EXAMPLE_PACKAGE_DIR/package.json#engines.node)"
+}
+
+@test 'Falls back to package.json in PWD when NODENV_DIR has none' {
+  in_package_for_engine 4.2.1
+
+  NODENV_DIR=$BATS_TEST_TMPDIR run nodenv version
+  assert_success
+  assert_output "4.2.1 => node-x.y.z (set by $PWD/package.json#engines.node)"
+}
