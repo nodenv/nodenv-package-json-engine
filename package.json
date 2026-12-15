@@ -1,6 +1,6 @@
 {
   "name": "@nodenv/nodenv-package-json-engine",
-  "version": "3.0.3",
+  "version": "4.0.0",
   "description": "A nodenv plugin to activate Node version from the package.json#engines.node field.",
   "homepage": "https://github.com/nodenv/nodenv-package-json-engine#readme",
   "license": "MIT",
