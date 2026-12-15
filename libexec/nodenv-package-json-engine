@@ -29,6 +29,7 @@ find_package_json_path() {
     fi
     root="${root%/*}"
   done
+  return 1
 }
 
 extract_version_from_package_json() {
@@ -62,9 +63,11 @@ find_installed_version_matching_expression() {
   "$SEMVER" -r "$version_expression" "${installed_versions[@]}" | tail -n 1
 }
 
+# Mirrors nodenv-version-file: search from NODENV_DIR, then PWD
 package_json_path() {
-  path=$(find_package_json_path "${PWD-}")
-  [ -r "$path" ] && [ -f "$path" ] && echo "$path"
+  find_package_json_path "${NODENV_DIR-}" || {
+    [ "${NODENV_DIR-}" != "${PWD-}" ] && find_package_json_path "${PWD-}"
+  }
 }
 
 get_version_respecting_precedence() {
