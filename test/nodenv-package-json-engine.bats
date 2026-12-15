@@ -187,3 +187,19 @@ JSON
   assert_success
   assert_output "4.2.1 => node-x.y.z (set by $PWD/package.json#engines.node)"
 }
+
+@test 'Reports package.json as origin even when no installed version satisfies it' {
+  in_package_for_engine '^1.0.0'
+
+  run nodenv version-origin
+  assert_success
+  assert_output "$PWD/package.json#engines.node"
+}
+
+@test 'Does not report package.json as origin without engines.node' {
+  in_package_with_babel_env
+
+  run nodenv version-origin
+  assert_success
+  assert_output "$NODENV_ROOT/version"
+}

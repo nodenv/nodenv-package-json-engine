@@ -62,26 +62,3 @@ load test_helper
   assert_success
   assert_line 'Usage: nodenv package-json-engine'
 }
-
-@test '--file prints the package.json path' {
-  in_package_for_engine 4.2.1
-
-  run nodenv package-json-engine --file
-  assert_success
-  assert_output "$PWD/package.json"
-}
-
-@test '--file prints the path even when no installed version satisfies the range' {
-  in_package_for_engine '^1.0.0'
-
-  run nodenv package-json-engine --file
-  assert_success
-  assert_output "$PWD/package.json"
-}
-
-@test '--file fails without engines.node' {
-  in_package_with_babel_env
-
-  run nodenv package-json-engine --file
-  assert_failure 1
-}
