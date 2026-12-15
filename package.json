@@ -16,9 +16,11 @@
     "url": "https://github.com/nodenv/nodenv-package-json-engine/issues"
   },
   "directories": {
+    "bin": "bin",
     "test": "test"
   },
   "files": [
+    "bin",
     "etc",
     "libexec"
   ],
