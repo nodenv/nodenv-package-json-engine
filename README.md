@@ -64,7 +64,7 @@ If it can't select a version, it says why instead:
 
 ```console
 $ nodenv package-json-engine
-package-json-engine: version satisfying `^26' is not installed
+nodenv: package-json-engine: version satisfying '^26' is not installed
 ```
 
 If the plugin isn't installed, nodenv reports

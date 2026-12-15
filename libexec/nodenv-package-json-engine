@@ -14,7 +14,7 @@ set -e
 [ -n "$NODENV_DEBUG" ] && set -x
 
 abort() {
-  echo "package-json-engine: $1" >&2
+  echo "nodenv: package-json-engine: $1" >&2
   exit "${2:-1}"
 }
 
@@ -71,7 +71,7 @@ package_json_path="$("$root/libexec/nodenv-package-json-engine-file")" ||
   abort "no package.json found for this directory"
 
 version_expression="$("$root/libexec/nodenv-package-json-engine-file-read" "$package_json_path")" ||
-  abort "no engines.node range in \`$package_json_path'"
+  abort "no engines.node range in '$package_json_path'"
 
 # Internal: --file prints the package.json path instead (for the version-origin hook)
 if [ "$1" = --file ]; then
@@ -80,6 +80,6 @@ if [ "$1" = --file ]; then
 fi
 
 version="$(find_installed_version_matching_expression "$version_expression")"
-[ -n "$version" ] || abort "version satisfying \`$version_expression' is not installed" 2
+[ -n "$version" ] || abort "version satisfying '$version_expression' is not installed" 2
 
 echo "$version"
