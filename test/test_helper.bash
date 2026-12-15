@@ -5,7 +5,12 @@ load '../node_modules/bats-assert/load'
 
 setup() {
   # common nodenv setup
-  unset NODENV_VERSION
+
+  # unset all NODENV_ vars (e.g. NODENV_HOOK_PATH when run via an npm shim)
+  local nodenv_var
+  for nodenv_var in $(env 2>/dev/null | grep '^NODENV_' | cut -d= -f1); do
+    unset "$nodenv_var"
+  done
 
   local node_modules_bin=$BATS_TEST_DIRNAME/../node_modules/.bin
 
